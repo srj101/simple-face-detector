@@ -1,11 +1,5 @@
-# Use official Python image
+# Use lightweight Python image
 FROM python:3.10-slim
-
-# Install system dependencies for dlib
-RUN apt-get update && apt-get install -y \
-    build-essential cmake libopenblas-dev liblapack-dev \
-    libx11-dev libgtk-3-dev libboost-all-dev \
-    && rm -rf /var/lib/apt/lists/*
 
 # Set working directory
 WORKDIR /app
@@ -13,11 +7,16 @@ WORKDIR /app
 # Copy files
 COPY . .
 
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install Python packages
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Expose port
-EXPOSE 8000
+EXPOSE 10000
 
-# Run app
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start the app
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "10000"]
